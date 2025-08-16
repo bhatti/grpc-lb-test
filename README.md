@@ -129,28 +129,6 @@ make build
 ./scripts/benchmark.sh
 ```
 
-## 📁 Project Structure
-
-```
-grpc-lb-test/
-├── cmd/
-│   ├── server/          # gRPC server with pod identification
-│   ├── client/          # Basic gRPC client
-│   ├── client-v2/       # Advanced client with custom resolvers  
-│   ├── client-lb/       # Client-side load balancing implementation
-│   ├── advanced-client/ # Multi-connection testing client
-│   └── monitor/         # Real-time load balancing monitor
-├── k8s/
-│   ├── without-istio/   # Standard Kubernetes deployment
-│   ├── with-istio/      # Istio-enabled deployment + DestinationRules
-│   └── client-lb/       # Client-side LB configuration
-├── scripts/
-│   ├── test-*.sh        # Individual test scenarios
-│   ├── install-istio.sh # Istio installation script
-│   └── benchmark.sh     # Performance comparison
-└── proto/               # gRPC protocol definitions
-```
-
 ## 🧪 Test Scenarios Explained
 
 ### Test 1: Baseline Kubernetes (Proves the Problem)
@@ -432,6 +410,6 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## 📚 Related Resources
 
-- **📖 Detailed Blog Post**: [Complete guide with all test results and analysis](your-blog-url)
+- **📖 Detailed Blog Post**: [Complete guide with all test results and analysis](https://weblog.plexobject.com/archives/6893)
 
 **Questions? Found different results?** Please open an issue with your environment details and test outputs.
