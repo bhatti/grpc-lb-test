@@ -1,0 +1,32 @@
+flowchart TD
+    Start([Start Testing]) --> Test1[Test 1: Local Baseline]
+    Test1 --> Result1[50 requests → 1 server<br/>✅ Confirms gRPC behavior]
+    
+    Result1 --> Test2[Test 2: Kubernetes Standard]
+    Test2 --> Result2[50 requests → 1 pod<br/>❌ No load balancing]
+    
+    Result2 --> Test3[Test 3: Kubernetes + Istio]
+    Test3 --> Method{Testing Method?}
+    
+    Method -->|kubectl port-forward| Wrong[❌ False Negative<br/>Bypasses Istio]
+    Method -->|In-mesh testing| Right[✅ True Result<br/>Uses service mesh]
+    
+    Wrong --> Result3a[50 requests → 1 pod<br/>❌ Misleading result]
+    Right --> Result3b[50 requests → 5 pods<br/>✅ Perfect load balancing]
+    
+    Result3b --> Test4[Test 4: Client-Side LB]
+    Test4 --> Result4[DNS limitation<br/>❌ no children to pick from]
+    
+    Result4 --> Test5[Test 5: Advanced Connections]
+    Test5 --> Result5[1000 requests → 1 server<br/>❌ Complex but ineffective]
+    
+    Result5 --> Conclusion[📊 Conclusion:<br/>Istio is the only solution<br/>that works reliably]
+    
+    style Result3b fill:#00b894,stroke:#00a085,color:#fff
+    style Conclusion fill:#00b894,stroke:#00a085,color:#fff
+    style Wrong fill:#ff6b6b,stroke:#d63031,color:#fff
+    style Result1 fill:#fdcb6e,stroke:#e17055
+    style Result2 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style Result3a fill:#ff6b6b,stroke:#d63031,color:#fff
+    style Result4 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style Result5 fill:#ff6b6b,stroke:#d63031,color:#fff

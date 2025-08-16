@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grpc-client-config
+data:
+  service-config.json: |
+    {
+      "loadBalancingPolicy": "round_robin",
+      "healthCheckConfig": {
+        "serviceName": ""
+      },
+      "methodConfig": [{
+        "name": [{"service": "echo.EchoService"}],
+        "retryPolicy": {
+          "maxAttempts": 5,
+          "initialBackoff": "0.1s",
+          "maxBackoff": "1s",
+          "backoffMultiplier": 2,
+          "retryableStatusCodes": ["UNAVAILABLE"]
+        }
+      }]
+    }

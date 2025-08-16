@@ -1,0 +1,97 @@
+#!/bin/bash
+set -e
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+echo -e "${BLUE}🚀 Testing gRPC Load Balancing WITH Istio${NC}"
+echo "========================================="
+
+# Check if Istio is installed
+if ! kubectl get namespace istio-system &> /dev/null; then
+    echo -e "${RED}❌ Istio is not installed! Please install Istio first.${NC}"
+    echo "Run: istioctl install --set profile=demo -y"
+    exit 1
+fi
+
+# Enable Istio injection for default namespace
+kubectl label namespace default istio-injection=enabled --overwrite || true
+
+# Clean up any existing deployment
+kubectl delete -f k8s/with-istio/ --ignore-not-found=true || true
+sleep 5
+
+# Deploy with Istio
+echo -e "\n${YELLOW}📦 Deploying gRPC service with Istio sidecars (5 replicas)...${NC}"
+kubectl apply -f k8s/with-istio/
+
+# Wait for pods to be ready (with sidecars)
+echo -e "\n${YELLOW}⏳ Waiting for pods to be ready (including Istio sidecars)...${NC}"
+kubectl wait --for=condition=ready pod -l app=grpc-echo --timeout=120s
+
+# Show pods with container count
+echo -e "\n${GREEN}✅ Running pods (should show 2/2 containers):${NC}"
+kubectl get pods -l app=grpc-echo -o wide
+
+# Verify Istio sidecars
+echo -e "\n${GREEN}🔍 Verifying Istio injection:${NC}"
+kubectl get pods -l app=grpc-echo -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[*].name}{"\n"}{end}'
+echo ""  # Add newline after jsonpath output
+
+# Check if we have the client binary
+if [ ! -f "./bin/client" ]; then
+    echo -e "\n${YELLOW}Building client...${NC}"
+    go build -o bin/client ./cmd/client
+fi
+
+# Port forward to test
+echo -e "\n${YELLOW}🔌 Setting up port-forward...${NC}"
+kubectl port-forward service/grpc-echo-service 50051:50051 > /dev/null 2>&1 &
+PF_PID=$!
+
+# Give port-forward time to establish
+echo "Waiting for port-forward to establish..."
+sleep 5
+
+# Check if port-forward is running
+if ! ps -p $PF_PID > /dev/null; then
+    echo -e "${RED}❌ Port-forward failed to start${NC}"
+    exit 1
+fi
+
+# Run client tests
+echo -e "\n${BLUE}🧪 Test 1: Unary RPC (50 requests)${NC}"
+echo "--------------------------------"
+./bin/client -target localhost:50051 -requests 50 -interval 50ms || {
+    echo -e "${RED}❌ Client test failed${NC}"
+    kill $PF_PID 2>/dev/null || true
+    exit 1
+}
+
+echo -e "\n${BLUE}🧪 Test 2: Streaming RPC${NC}"
+echo "----------------------"
+./bin/client -target localhost:50051 -requests 30 -streaming || {
+    echo -e "${RED}❌ Streaming test failed${NC}"
+    kill $PF_PID 2>/dev/null || true
+    exit 1
+}
+
+# Show Istio configuration
+echo -e "\n${YELLOW}📊 Istio Configuration:${NC}"
+kubectl get destinationrule grpc-echo-service -o yaml | grep -A 5 "trafficPolicy:" || true
+
+echo -e "\n${YELLOW}📊 Connection Analysis:${NC}"
+echo "With Istio, the Envoy sidecar proxy intercepts all traffic and performs"
+echo "L7 load balancing, creating separate connections to different pods."
+
+# Cleanup
+kill $PF_PID 2>/dev/null || true
+
+echo -e "\n${YELLOW}🧹 Cleaning up...${NC}"
+kubectl delete -f k8s/with-istio/ || true
+
+echo -e "\n${GREEN}✅ RESULT: Load balancing should work correctly with Istio!${NC}"

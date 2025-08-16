@@ -1,0 +1,23 @@
+graph TD
+    A[gRPC Client] -->|"1. Establish TCP Connection"| B[Kubernetes Service<br/>ClusterIP: 10.105.177.23]
+    B -->|"2. kube-proxy routes<br/>connection to ONE pod"| C[Pod 1<br/>IP: 10.1.4.241]
+    
+    A -->|"3. All subsequent<br/>gRPC requests"| D[HTTP/2 Connection<br/>Persistent & Multiplexed]
+    D -->|"4. Same connection<br/>reused for all RPCs"| C
+    
+    E[Pod 2<br/>IP: 10.1.4.242] 
+    F[Pod 3<br/>IP: 10.1.4.243]
+    G[Pod 4<br/>IP: 10.1.4.244]
+    H[Pod 5<br/>IP: 10.1.4.245]
+    
+    B -.->|"Available but<br/>never used"| E
+    B -.->|"Available but<br/>never used"| F
+    B -.->|"Available but<br/>never used"| G
+    B -.->|"Available but<br/>never used"| H
+    
+    style C fill:#ff6b6b,stroke:#d63031,color:#fff
+    style E fill:#ddd,stroke:#999,color:#666
+    style F fill:#ddd,stroke:#999,color:#666
+    style G fill:#ddd,stroke:#999,color:#666
+    style H fill:#ddd,stroke:#999,color:#666
+    style D fill:#fdcb6e,stroke:#e17055

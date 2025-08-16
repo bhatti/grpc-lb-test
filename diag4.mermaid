@@ -1,0 +1,17 @@
+graph LR
+    subgraph "What gRPC Client-Side LB Needs"
+        A1[gRPC Client] -->|"DNS lookup"| B1[DNS Server]
+        B1 -->|"Multiple A records"| C1[10.1.4.241<br/>10.1.4.242<br/>10.1.4.243<br/>10.1.4.244<br/>10.1.4.245]
+        C1 -->|"Round-robin across<br/>multiple IPs"| D1[✅ Load Balancing<br/>Works]
+    end
+    
+    subgraph "What Kubernetes Provides"
+        A2[gRPC Client] -->|"DNS lookup"| B2[Kubernetes DNS]
+        B2 -->|"Single ClusterIP"| C2[10.105.177.23<br/>Only one IP!]
+        C2 -->|"no children to<br/>pick from"| D2[❌ Load Balancing<br/>Fails]
+    end
+    
+    style D1 fill:#00b894,stroke:#00a085,color:#fff
+    style D2 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style C1 fill:#00b894,stroke:#00a085,color:#fff
+    style C2 fill:#ff6b6b,stroke:#d63031,color:#fff

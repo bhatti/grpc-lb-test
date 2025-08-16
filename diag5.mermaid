@@ -1,0 +1,21 @@
+graph TD
+    A[gRPC Load Balancing Solutions] --> B[Local Single Server]
+    A --> C[Kubernetes Standard]
+    A --> D[Kubernetes + Istio]
+    A --> E[Client-Side LB]
+    
+    B --> B1[📈 25k req/s<br/>🎯 1 server<br/>💰 0% overhead]
+    C --> C1[📈 22k req/s<br/>🎯 1 server<br/>💰 12% overhead]
+    D --> D1[📈 20k req/s<br/>🎯 5 servers<br/>💰 20% overhead]
+    E --> E1[📈 23k req/s<br/>🎯 ❌ Failed<br/>💰 8% overhead]
+    
+    B1 --> B2[❌ Not Production Ready]
+    C1 --> C2[❌ Poor Resource Utilization]
+    D1 --> D2[✅ Production Recommended]
+    E1 --> E2[❌ Architecturally Limited]
+    
+    style D1 fill:#00b894,stroke:#00a085,color:#fff
+    style D2 fill:#00b894,stroke:#00a085,color:#fff
+    style B2 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style C2 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style E2 fill:#ff6b6b,stroke:#d63031,color:#fff

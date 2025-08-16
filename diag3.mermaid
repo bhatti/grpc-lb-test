@@ -1,0 +1,18 @@
+graph TD
+    subgraph "❌ WRONG: kubectl port-forward (Bypasses Istio)"
+        A1[Developer Machine] -->|"kubectl port-forward"| B1[Direct tunnel to<br/>container port]
+        B1 -->|"Bypasses Envoy<br/>sidecar completely"| C1[Pod Container<br/>Port 50051]
+        D1[Envoy Sidecar] -.->|"Not involved<br/>in traffic flow"| E1[Load Balancing<br/>❌ DISABLED]
+    end
+    
+    subgraph "✅ CORRECT: In-Mesh Testing"
+        A2[Test Pod with<br/>Istio Sidecar] -->|"Service mesh<br/>traffic"| B2[Envoy Sidecar]
+        B2 -->|"L7 load balancing<br/>active"| C2[Kubernetes Service]
+        C2 -->|"Distributed across<br/>all pods"| D2[All Backend Pods<br/>with Envoy]
+        B2 -->|"DestinationRule<br/>policies applied"| E2[Load Balancing<br/>✅ ENABLED]
+    end
+    
+    style E1 fill:#ff6b6b,stroke:#d63031,color:#fff
+    style E2 fill:#00b894,stroke:#00a085,color:#fff
+    style B1 fill:#fdcb6e,stroke:#e17055
+    style B2 fill:#74b9ff,stroke:#0984e3,color:#fff

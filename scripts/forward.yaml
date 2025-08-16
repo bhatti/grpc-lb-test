@@ -1,0 +1,51 @@
+# Create a test client pod inside the cluster for accurate Istio testing
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grpc-test-client
+  labels:
+    app: grpc-test-client
+  annotations:
+    sidecar.istio.io/inject: "true"
+spec:
+  containers:
+  - name: test-client
+    image: golang:1.23-alpine
+    command: ["/bin/sh", "-c"]
+    args:
+    - |
+      apk add --no-cache git make
+      cd /workspace
+      go mod download
+      go build -o /tmp/client ./cmd/client
+      echo "Client built successfully!"
+      while true; do
+        echo "Running test from inside cluster..."
+        /tmp/client -target grpc-echo-service:50051 -requests 100 -interval 50ms
+        echo "Waiting 30 seconds..."
+        sleep 30
+      done
+    volumeMounts:
+    - name: workspace
+      mountPath: /workspace
+    workingDir: /workspace
+  volumes:
+  - name: workspace
+    configMap:
+      name: grpc-source-code
+  restartPolicy: Never
+
+---
+# Create ConfigMap with your source code for testing
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grpc-source-code
+data:
+  go.mod: |
+    module github.com/example/grpc-lb-test
+    go 1.23.0
+    require (
+        google.golang.org/grpc v1.74.2
+        google.golang.org/protobuf v1.36.6
+    )

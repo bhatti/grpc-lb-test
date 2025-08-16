@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grpc-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grpc-client
+  template:
+    metadata:
+      labels:
+        app: grpc-client
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: client
+        image: grpc-echo-server:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          while true; do
+            echo "Waiting for client binary..."
+            sleep 10
+          done
